@@ -95,6 +95,12 @@ res=app/'src/main/res'
 for density in ('mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi'):
     folder=res/f'mipmap-{density}'
     folder.mkdir(parents=True,exist_ok=True)
+    # Upstream llama.cpp includes .webp launcher icons. Android treats e.g.
+    # ic_launcher.png and ic_launcher.webp as the SAME resource name,
+    # so both formats cannot coexist in the same mipmap density folder.
+    for old_icon in folder.iterdir():
+        if old_icon.is_file() and old_icon.stem in ('ic_launcher', 'ic_launcher_round') and old_icon.suffix.lower() in ('.webp', '.png', '.xml'):
+            old_icon.unlink()
     for filename in ('ic_launcher.png','ic_launcher_round.png'):
         shutil.copyfile(repo/'mipmap'/f'{density}.png', folder/filename)
 # Android 8+ adaptive icon XML would override the purple star PNG.
